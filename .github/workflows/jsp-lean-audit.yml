@@ -54,13 +54,59 @@ jobs:
           for t in ${{ matrix.targets }}; do
             grep -F "'$t' depends on axioms: [propext, Classical.choice, Quot.sound]" audit.log
           done
+      - name: Check the original Formal Conjectures signatures
+        working-directory: proof
+        shell: bash
+        run: |
+          # Signatures adapted from google-deepmind/formal-conjectures, Apache-2.0.
+          # Copyright 2025 The Formal Conjectures Authors.
+          # https://github.com/google-deepmind/formal-conjectures/tree/main/FormalConjectures/ErdosProblems
+          case ${{ matrix.problem }} in
+          69) cat > Align.lean <<'LEAN'
+          import Solution
+          import Mathlib.NumberTheory.ArithmeticFunction.Misc
+          open scoped ArithmeticFunction.omega
+          theorem jsp69 : Irrational <| ∑' n, ω (n + 2) / 2 ^ (n + 2) :=
+            Hong69.distinct_factors
+          #print axioms jsp69
+          LEAN
+          ;;
+          67) cat > Align.lean <<'LEAN'
+          import Solution
+          theorem jsp67 (f : ℕ → ({-1, 1} : Finset ℝ)) (C : ℝ) (hC : 0 < C) : ∃ d ≥ 1, ∃ m ≥ 1,
+              C < |∑ k ∈ Finset.Icc 1 m, (f (k * d)).1| := Hong67.erdos_67 f C hC
+          #print axioms jsp67
+          LEAN
+          ;;
+          267) cat > Align.lean <<'LEAN'
+          import Solution
+          theorem jsp267 : ∀ n : ℕ → ℕ, ∀ c > (1 : ℚ), StrictMono n → (∀ k, c ≤ n (k+1) / n k) →
+              Irrational (∑' k, 1 / (Nat.fib <| n k)) := by
+            intro n c hc hm hg
+            have pos : ∀ i, 0 < n i := by
+              intro i
+              by_contra! h
+              have hz : n i = 0 := Nat.eq_zero_of_le_zero h
+              have hi := hg i
+              rw [hz, Nat.cast_zero, div_zero] at hi
+              exact (not_le_of_gt (lt_trans zero_lt_one hc)) hi
+            apply Fib267.Appendix.erdos267 n pos hm (c : ℝ) (by exact_mod_cast hc)
+            intro i
+            have hi := hg i
+            simpa only [Rat.cast_div, Rat.cast_natCast] using (Rat.cast_le (K := ℝ)).mpr hi
+          #print axioms jsp267
+          LEAN
+          ;;
+          esac
+          lake env lean -DwarningAsError=true Align.lean
       - name: Check comparison targets
         working-directory: proof
         shell: bash
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y bubblewrap
+          # Include Lake's primitiveTargets, builtinTargets and permitted axioms.
           targets=$(python3 -c "import json; print(' '.join(json.load(open('comparator.json'))['theorem_names']))")
-          lake env leanexport Challenge -- $targets > "$RUNNER_TEMP/challenge.ndjson"
-          lake env leanexport Solution -- $targets > "$RUNNER_TEMP/solution.ndjson"
+          lake env leanexport Challenge -- $targets Quot Quot.mk Quot.lift Quot.ind propext Quot.sound Classical.choice Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod Nat.beq Nat.ble Nat.land Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight String.ofList Char.ofNat List eagerReduce Nat String String.mk Char optParam autoParam semiOutParam outParam > "$RUNNER_TEMP/challenge.ndjson"
+          lake env leanexport Solution -- $targets Quot Quot.mk Quot.lift Quot.ind propext Quot.sound Classical.choice Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod Nat.beq Nat.ble Nat.land Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight String.ofList Char.ofNat List eagerReduce Nat String String.mk Char optParam autoParam semiOutParam outParam > "$RUNNER_TEMP/solution.ndjson"
           lake comparator --challenge-from-export "$RUNNER_TEMP/challenge.ndjson" --solution-from-export "$RUNNER_TEMP/solution.ndjson" --json
