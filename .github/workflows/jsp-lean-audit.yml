@@ -1,0 +1,59 @@
+name: Check three pinned Erdős proofs
+on:
+  push:
+    branches: [jsp-lean-audit-20261226]
+    paths: ['.github/workflows/jsp-lean-audit.yml']
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - problem: 69
+            ref: a11e4363d20cf8767952ef4f39eddac66ff961c1
+            targets: Hong69.distinct_factors Erdos69.distinct_prime_factors
+          - problem: 67
+            ref: 220f5b5c3b46755eadfa6e1f2e7f6d5f6682ed82
+            targets: Hong67.erdos_67 E67.formal_signs
+          - problem: 267
+            ref: 6d82a1636c87d082a0ebfb0650ef6c9a9eec22ed
+            targets: Fib267.Appendix.erdos267 Fib267.Appendix.erdos267HasSum
+    steps:
+      - name: Check out public sources and install elan
+        run: |
+          git clone https://github.com/OrchestrationAI/erdos-${{ matrix.problem }}.git proof
+          cd proof
+          git checkout --detach ${{ matrix.ref }}
+          test "$(git rev-parse HEAD)" = "${{ matrix.ref }}"
+          sha256sum *.lean lean-toolchain lake-manifest.json lakefile.toml
+          curl -fsSL https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz -o /tmp/elan.tar.gz
+          tar xzf /tmp/elan.tar.gz -C /tmp
+          /tmp/elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build the pinned project
+        working-directory: proof
+        run: |
+          lean --version
+          lake exe cache get $(awk '/^public import Mathlib[.]/ {print $3}' *.lean | sort -u)
+          lake build
+          git diff --exit-code -- lean-toolchain lake-manifest.json
+      - name: Audit original statements
+        working-directory: proof
+        shell: bash
+        run: |
+          echo 'import Solution' > Audit.lean
+          for t in ${{ matrix.targets }}; do
+            echo "#check $t" >> Audit.lean
+            echo "#print axioms $t" >> Audit.lean
+          done
+          cat Audit.lean
+          lake env lean -DwarningAsError=true Audit.lean | tee audit.log
+          for t in ${{ matrix.targets }}; do
+            grep -F "'$t' depends on axioms: [propext, Classical.choice, Quot.sound]" audit.log
+          done
+      - name: Check comparison targets
+        working-directory: proof
+        run: lake comparator
