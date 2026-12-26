@@ -4,7 +4,21 @@
 
 For any choice of signs on the primes, the sum $\sum_p \varepsilon(p)/(2^p-1)$ is irrational. Taking all signs positive gives the unsigned case.
 
-## What to check
+## Check this repository
+
+[Challenge](Challenge.lean) · [Solution](Solution.lean) · [Proof source](Erdos69.lean) · [Scope and provenance](formalization.yaml)
+
+With Git, elan and a Linux environment supporting bubblewrap, run the following commands from a fresh clone. The toolchain and Mathlib revision are pinned.
+
+```sh
+lake exe cache get
+lake build
+lake comparator
+```
+
+The repository ports the published development to Lean 4.37.1. The deliberate `sorry` placeholders in the challenge specify the comparison targets. The solution proves those statements from the proof source. Both the signed and the original distinct-prime-factor formulations are comparison targets.
+
+## Published proof guide
 
 Start with `Erdos69.signed_on_primes` in `Erdos69.lean`. The declaration `Erdos69.distinct_prime_factors` gives the equivalent series counting distinct prime factors, starting at 2.
 
@@ -18,7 +32,7 @@ lake build
 lake env lean Erdos69.lean
 ```
 
-The published sources target Lean 4.29.0 and Mathlib v4.29.0. The archive is the reference version for the paper. Any port to a newer toolchain needs its own verification.
+The published sources target Lean 4.29.0 and Mathlib v4.29.0. The archive is the reference version for the paper.
 
 ## Credits
 
