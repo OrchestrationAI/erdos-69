@@ -105,6 +105,8 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y bubblewrap
+          export PATH="$(lean --print-prefix)/bin:$PATH"
+          command -v nanoda_bin
           # Include Lake's primitiveTargets, builtinTargets and permitted axioms.
           targets=$(python3 -c "import json; print(' '.join(json.load(open('comparator.json'))['theorem_names']))")
           lake env leanexport Challenge -- $targets Quot Quot.mk Quot.lift Quot.ind propext Quot.sound Classical.choice Nat.add Nat.sub Nat.mul Nat.pow Nat.gcd Nat.div Nat.mod Nat.beq Nat.ble Nat.land Nat.lor Nat.xor Nat.shiftLeft Nat.shiftRight String.ofList Char.ofNat List eagerReduce Nat String String.mk Char optParam autoParam semiOutParam outParam > "$RUNNER_TEMP/challenge.ndjson"
