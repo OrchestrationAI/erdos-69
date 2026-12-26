@@ -6,7 +6,7 @@ on:
 permissions: {}
 jobs:
   audit:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-22.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -56,4 +56,11 @@ jobs:
           done
       - name: Check comparison targets
         working-directory: proof
-        run: lake comparator
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap
+          targets=$(python3 -c "import json; print(' '.join(json.load(open('comparator.json'))['theorem_names']))")
+          lake env leanexport Challenge -- $targets > "$RUNNER_TEMP/challenge.ndjson"
+          lake env leanexport Solution -- $targets > "$RUNNER_TEMP/solution.ndjson"
+          lake comparator --challenge-from-export "$RUNNER_TEMP/challenge.ndjson" --solution-from-export "$RUNNER_TEMP/solution.ndjson" --json
