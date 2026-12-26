@@ -1,0 +1,88 @@
+version: v0.4
+project:
+  name: Erdős 69 — Exact cancellation in a determinant
+  description: For any choice of signs on the primes, the sum $\sum_p \varepsilon(p)/(2^p-1)$ is irrational. Taking
+    all signs positive gives the unsigned case.
+  authors:
+  - C. M. Hong
+  license: CC-BY-4.0
+  responsible_maintainers:
+  - C. M. Hong
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - 11J72
+sources:
+- title: 'Erdős Problem 69: A Short, Lean-Verified Proof by Exact Cancellation in a Determinant'
+  authors:
+  - C. M. Hong
+  type: preprint
+  id: 10.5281/zenodo.25462274
+  location: https://doi.org/10.5281/zenodo.25462274
+  relationship: formalizes
+  license: CC-BY-4.0
+  author_endorsement: participated
+- title: Erdős Problem 69
+  type: problem statement
+  location: https://www.erdosproblems.com/69
+  relationship: background
+  author_endorsement: n/a
+related_formalizations:
+- id: https://zenodo.org/records/25462274
+  relationship: adapts
+  note: Port of the Lean 4.29.0 supplement Erdos_Problem_69_A_Short_Lean_Verified_Proof_by_Exact_Cancellation_in_a_Determinant_Lean.zip
+    to Lean 4.37.1 with a separate comparison statement and solution.
+status:
+  scope: The signed prime-indexed Lambert series and the original unsigned distinct-prime-factor series. The challenge
+    does not assert a quantitative irrationality measure.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - Orly AI
+    - OpenAI Codex
+    framework: Orchestration AI
+    tool_setup: Local model assistance, external AI tools from Anthropic and OpenAI, Lean 4 and Mathlib tactics.
+      Codex prepared the comparison project and port.
+    cost:
+      wall_time: not tracked
+      spend_usd: not tracked
+      hardware: local machine and hosted services
+    prompting_notes: Formalize the result and check its scope against the paper. Prepare a separate Lean project
+      for comparison.
+  spend_usd: not tracked
+  notes: Research assistance from Orchestration AI, Orly AI, Anthropic and OpenAI. Formalization with Lean 4 and
+    Mathlib. Research programme at OrchestrationAI.com, Abu Dhabi, UAE. Model versions and the division of work
+    on individual lemmas were not recorded here.
+fidelity:
+  divergences: The signed prime-indexed Lambert series and the original unsigned distinct-prime-factor series. The
+    challenge does not assert a quantitative irrationality measure.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: Compared the stated hypotheses with the corresponding source declarations. Independent human review and
+    Palomar review are pending.
+alignment:
+  namespace: Hong69
+  statements:
+  - source: 'Erdős Problem 69: A Short, Lean-Verified Proof by Exact Cancellation in a Determinant'
+    lean: Hong69.signed_primes
+    module: Solution
+    status: proved
+    note: The signed prime-indexed Lambert series and the original unsigned distinct-prime-factor series. The challenge
+      does not assert a quantitative irrationality measure.
+  - source: 'Erdős Problem 69: A Short, Lean-Verified Proof by Exact Cancellation in a Determinant'
+    lean: Hong69.distinct_factors
+    module: Solution
+    status: proved
+    note: The signed prime-indexed Lambert series and the original unsigned distinct-prime-factor series. The challenge
+      does not assert a quantitative irrationality measure.
+acknowledgements: Research assistance from Orchestration AI, Orly AI, Anthropic and OpenAI. Formalization with Lean
+  4 and Mathlib. Research programme at OrchestrationAI.com, Abu Dhabi, UAE.
